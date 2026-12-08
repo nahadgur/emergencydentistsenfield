@@ -14,7 +14,7 @@ import {
 import GuideClient from './ClientPage';
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
@@ -23,7 +23,8 @@ export function generateStaticParams() {
   return GUIDE_SLUGS.map(slug => ({ slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params: paramsPromise }: Props): Promise<Metadata> {
+  const params = await paramsPromise;
   const guide = getGuideBySlug(params.slug);
   if (!guide) return { title: 'Not Found' };
   const canonical = `${siteConfig.url}/guides/${guide.slug}/`;
@@ -43,7 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function Page({ params }: Props) {
+export default async function Page({ params: paramsPromise }: Props) {
+  const params = await paramsPromise;
   const guide = getGuideBySlug(params.slug);
   if (!guide) notFound();
 
